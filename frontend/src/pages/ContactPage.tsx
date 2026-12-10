@@ -60,16 +60,63 @@ export function ContactPage() {
 
   const validate = (): FormErrors => {
     const nextErrors: FormErrors = {};
-    if (!form.name.trim()) nextErrors.name = 'Please enter your full name.';
-    if (!form.company.trim()) nextErrors.company = 'Please enter your company name.';
-    if (!form.email.trim()) {
+    const name = form.name.trim();
+    const company = form.company.trim();
+    const email = form.email.trim();
+    const phone = form.phone.trim();
+    const estimatedQuantity = form.estimated_quantity.trim();
+    const deliveryLocation = form.delivery_location.trim();
+    const message = form.message.trim();
+
+    if (!name) {
+      nextErrors.name = 'Please enter your full name.';
+    } else if (name.length > 120) {
+      nextErrors.name = 'Full name must be 120 characters or fewer.';
+    }
+
+    if (!company) {
+      nextErrors.company = 'Please enter your company name.';
+    } else if (company.length > 160) {
+      nextErrors.company = 'Company name must be 160 characters or fewer.';
+    }
+
+    if (!email) {
       nextErrors.email = 'Please enter your work email address.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+    } else if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       nextErrors.email = 'Please enter a valid email address.';
     }
+
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!phone) {
+      nextErrors.phone = 'Please enter your phone number.';
+    } else if (!/^[+\d\s().-]+$/.test(phone) || phoneDigits.length < 7 || phone.length > 40) {
+      nextErrors.phone = 'Please enter a valid phone number (at least 7 digits).';
+    }
+
     if (!form.product_of_interest) {
       nextErrors.product_of_interest = 'Please select a product of interest.';
     }
+
+    if (!estimatedQuantity) {
+      nextErrors.estimated_quantity = 'Please enter an estimated quantity.';
+    } else if (estimatedQuantity.length > 120) {
+      nextErrors.estimated_quantity = 'Estimated quantity must be 120 characters or fewer.';
+    }
+
+    if (!deliveryLocation) {
+      nextErrors.delivery_location = 'Please enter a delivery location.';
+    } else if (deliveryLocation.length > 160) {
+      nextErrors.delivery_location = 'Delivery location must be 160 characters or fewer.';
+    }
+
+    if (!message) {
+      nextErrors.message = 'Please enter your message and specification notes.';
+    } else if (message.length < 5) {
+      nextErrors.message = 'Please enter at least 5 characters for your message.';
+    } else if (message.length > 2000) {
+      nextErrors.message = 'Message must be 2000 characters or fewer.';
+    }
+
     if (!form.consent) {
       nextErrors.consent = 'Please confirm consent so Kaya can respond to your inquiry.';
     }
@@ -84,6 +131,8 @@ export function ContactPage() {
     const validationErrors = validate();
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
+      setSubmitStatus('error');
+      setServerMessage('Please fill in all required fields properly before submitting.');
       return;
     }
 
@@ -93,11 +142,11 @@ export function ContactPage() {
         name: form.name.trim(),
         company: form.company.trim(),
         email: form.email.trim(),
-        phone: form.phone.trim() || undefined,
+        phone: form.phone.trim(),
         product_of_interest: form.product_of_interest,
-        estimated_quantity: form.estimated_quantity.trim() || undefined,
-        delivery_location: form.delivery_location.trim() || undefined,
-        message: form.message.trim() || undefined,
+        estimated_quantity: form.estimated_quantity.trim(),
+        delivery_location: form.delivery_location.trim(),
+        message: form.message.trim(),
         consent: form.consent,
         website: form.website || undefined,
       });
@@ -242,17 +291,25 @@ export function ContactPage() {
 
                     <div className="field">
                       <label htmlFor="inquiry-phone" className="field-label">
-                        Phone <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>(Optional)</span>
+                        Phone<span className="field-required" aria-hidden="true">*</span>
                       </label>
                       <input
                         id="inquiry-phone"
                         name="phone"
                         type="tel"
                         autoComplete="tel"
+                        required
                         className="field-input"
                         value={form.phone}
                         onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? 'inquiry-phone-error' : undefined}
                       />
+                      {errors.phone && (
+                        <span id="inquiry-phone-error" className="field-error" role="alert">
+                          {errors.phone}
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -269,6 +326,7 @@ export function ContactPage() {
                         value={form.product_of_interest}
                         onChange={(e) => setForm({ ...form, product_of_interest: e.target.value })}
                         aria-invalid={Boolean(errors.product_of_interest)}
+                        aria-describedby={errors.product_of_interest ? 'inquiry-product-error' : undefined}
                       >
                         {PRODUCT_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -276,52 +334,81 @@ export function ContactPage() {
                           </option>
                         ))}
                       </select>
+                      {errors.product_of_interest && (
+                        <span id="inquiry-product-error" className="field-error" role="alert">
+                          {errors.product_of_interest}
+                        </span>
+                      )}
                     </div>
 
                     <div className="field">
                       <label htmlFor="inquiry-quantity" className="field-label">
-                        Estimated Quantity
+                        Estimated Quantity<span className="field-required" aria-hidden="true">*</span>
                       </label>
                       <input
                         id="inquiry-quantity"
                         name="estimated_quantity"
                         type="text"
+                        required
                         placeholder="e.g. 20 MT / month or trial sample"
                         className="field-input"
                         value={form.estimated_quantity}
                         onChange={(e) => setForm({ ...form, estimated_quantity: e.target.value })}
+                        aria-invalid={Boolean(errors.estimated_quantity)}
+                        aria-describedby={errors.estimated_quantity ? 'inquiry-quantity-error' : undefined}
                       />
+                      {errors.estimated_quantity && (
+                        <span id="inquiry-quantity-error" className="field-error" role="alert">
+                          {errors.estimated_quantity}
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   <div className="field">
                     <label htmlFor="inquiry-location" className="field-label">
-                      Delivery Location
+                      Delivery Location<span className="field-required" aria-hidden="true">*</span>
                     </label>
                     <input
                       id="inquiry-location"
                       name="delivery_location"
                       type="text"
+                      required
                       placeholder="City, port, or country"
                       className="field-input"
                       value={form.delivery_location}
                       onChange={(e) => setForm({ ...form, delivery_location: e.target.value })}
+                      aria-invalid={Boolean(errors.delivery_location)}
+                      aria-describedby={errors.delivery_location ? 'inquiry-location-error' : undefined}
                     />
+                    {errors.delivery_location && (
+                      <span id="inquiry-location-error" className="field-error" role="alert">
+                        {errors.delivery_location}
+                      </span>
+                    )}
                   </div>
 
                   <div className="field">
                     <label htmlFor="inquiry-message" className="field-label">
-                      Message &amp; Specification Notes
+                      Message &amp; Specification Notes<span className="field-required" aria-hidden="true">*</span>
                     </label>
                     <textarea
                       id="inquiry-message"
                       name="message"
                       rows={4}
+                      required
                       placeholder="Share application details, target specification parameters, or packaging preferences."
                       className="field-textarea"
                       value={form.message}
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
+                      aria-invalid={Boolean(errors.message)}
+                      aria-describedby={errors.message ? 'inquiry-message-error' : undefined}
                     />
+                    {errors.message && (
+                      <span id="inquiry-message-error" className="field-error" role="alert">
+                        {errors.message}
+                      </span>
+                    )}
                   </div>
 
                   <div className="field">

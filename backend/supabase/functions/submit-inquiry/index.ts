@@ -97,20 +97,21 @@ Deno.serve(async (req: Request) => {
   if (!email || email.length > 254 || !EMAIL_REGEX.test(email)) {
     return jsonResponse(400, { error: 'A valid work email address is required.' });
   }
-  if (phone.length > 40) {
-    return jsonResponse(400, { error: 'Phone number must be 40 characters or fewer.' });
+  const phoneDigits = phone.replace(/\D/g, '');
+  if (!phone || !/^[+\d\s().-]+$/.test(phone) || phoneDigits.length < 7 || phone.length > 40) {
+    return jsonResponse(400, { error: 'A valid phone number (at least 7 digits) is required.' });
   }
   if (!ALLOWED_PRODUCTS.has(product)) {
     return jsonResponse(400, { error: 'Please select a supported product of interest.' });
   }
-  if (estimatedQuantity.length > 120) {
-    return jsonResponse(400, { error: 'Estimated quantity must be 120 characters or fewer.' });
+  if (!estimatedQuantity || estimatedQuantity.length > 120) {
+    return jsonResponse(400, { error: 'Estimated quantity is required and must be 120 characters or fewer.' });
   }
-  if (deliveryLocation.length > 160) {
-    return jsonResponse(400, { error: 'Delivery location must be 160 characters or fewer.' });
+  if (!deliveryLocation || deliveryLocation.length > 160) {
+    return jsonResponse(400, { error: 'Delivery location is required and must be 160 characters or fewer.' });
   }
-  if (message.length > 2000) {
-    return jsonResponse(400, { error: 'Message must be 2000 characters or fewer.' });
+  if (!message || message.length < 5 || message.length > 2000) {
+    return jsonResponse(400, { error: 'Message is required (5 to 2000 characters).' });
   }
   if (!consent) {
     return jsonResponse(400, { error: 'Consent is required before submitting an inquiry.' });
