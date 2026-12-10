@@ -23,15 +23,19 @@ export interface InquiryResponse {
  * (defaulting to the Supabase Edge Function when configured).
  * Never uses or exposes a Supabase service-role key.
  */
-export async function submitInquiry(payload: InquiryPayload): Promise<InquiryResponse> {
-  const customApiUrl = import.meta.env.VITE_INQUIRY_API_URL as string | undefined;
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const DEFAULT_SUPABASE_URL = 'https://vhjmzqdwrezuvocldxrd.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_AC81kaoEd03CjcpjBfnisg_VNGuT2oA';
 
-  let endpoint = customApiUrl || '/api/inquiries';
-  if (!customApiUrl && supabaseUrl) {
-    endpoint = `${supabaseUrl.replace(/\/$/, '')}/functions/v1/submit-inquiry`;
-  }
+export async function submitInquiry(payload: InquiryPayload): Promise<InquiryResponse> {
+  const customApiUrl = (import.meta.env.VITE_INQUIRY_API_URL as string | undefined)?.trim();
+  const supabaseUrl =
+    (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || DEFAULT_SUPABASE_URL;
+  const supabaseAnonKey =
+    (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
+    DEFAULT_SUPABASE_ANON_KEY;
+
+  const endpoint =
+    customApiUrl || `${supabaseUrl.replace(/\/$/, '')}/functions/v1/submit-inquiry`;
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
