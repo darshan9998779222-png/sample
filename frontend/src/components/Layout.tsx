@@ -103,7 +103,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 src="/kaya-logo.png"
                 alt="Kaya logo"
                 className="brand-logo"
-                style={{ height: '78px' }}
+                style={{ height: '96px' }}
                 width={676}
                 height={496}
                 loading="lazy"
